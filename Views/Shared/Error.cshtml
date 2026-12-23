@@ -1,0 +1,22 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-body p-4">
+        <h1 class="text-danger">Something went wrong.</h1>
+        <p class="lead">An error occurred while processing your request.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+        }
+        <p class="text-muted">
+            If this is the first run, check that the SQL scripts in the <code>sql</code> folder
+            have been run and that the connection string in User Secrets (or
+            <code>appsettings.json</code> for a first local test) matches the login
+            created by <code>sql/02_CreateLoginUserRole.sql</code>.
+        </p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to dashboard</a>
+    </div>
+</div>

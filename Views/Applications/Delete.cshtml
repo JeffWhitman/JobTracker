@@ -1,0 +1,42 @@
+@model JobApplication
+@{
+    ViewData["Title"] = "Delete Application";
+}
+
+<div class="card border-danger shadow mt-4">
+    <div class="card-header bg-danger text-white">
+        <h1 class="h3 fw-bold mb-0">Delete @Model.Company?</h1>
+    </div>
+    <div class="card-body p-4">
+        <p class="lead">
+            This permanently deletes the <strong>@Model.RoleTitle</strong>
+            application at <strong>@Model.Company</strong>
+            (@Model.Status, applied @Model.AppliedDate.ToString("MMMM d, yyyy"))
+            @if (Model.Interviews.Count > 0)
+            {
+                @:and its @Model.Interviews.Count interview record(s)
+            }.
+        </p>
+        <p class="text-muted">
+            Tip: if the search simply ended, consider setting the status to
+            <strong>Closed</strong> instead of deleting, so the history stays.
+        </p>
+        <form asp-action="Delete" method="post" id="deleteForm">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger fw-bold shadow-sm">Yes, Delete</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#deleteForm').on('submit', function () {
+                return confirm('Last check: permanently delete the @Model.Company application?');
+            });
+        });
+    </script>
+}

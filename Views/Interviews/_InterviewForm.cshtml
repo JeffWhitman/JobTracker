@@ -1,0 +1,43 @@
+@model InterviewEvent
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<input type="hidden" asp-for="JobApplicationId" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="form-floating">
+            <input asp-for="InterviewDate" class="form-control" />
+            <label asp-for="InterviewDate"></label>
+            <span asp-validation-for="InterviewDate" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-floating">
+            <select asp-for="InterviewType" class="form-select">
+                @foreach (var type in InterviewTypes.All)
+                {
+                    <option value="@type">@type</option>
+                }
+            </select>
+            <label asp-for="InterviewType"></label>
+            <span asp-validation-for="InterviewType" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="form-floating">
+            <input asp-for="Interviewer" class="form-control" placeholder="Who is interviewing you?" />
+            <label asp-for="Interviewer"></label>
+            <span asp-validation-for="Interviewer" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="form-floating">
+            <textarea asp-for="Notes" class="form-control notes-box" placeholder="Notes: link, dial-in, what to prepare, how it went"></textarea>
+            <label asp-for="Notes"></label>
+            <span asp-validation-for="Notes" class="text-danger small"></span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,150 @@
+@model List<JobApplication>
+@{
+    ViewData["Title"] = "Applications";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
+    var canEdit = User.IsInRole("Admin") || User.IsInRole("Editor");
+    var canDelete = User.IsInRole("Admin");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+    <h1 class="h2 fw-bold mb-0">Job Applications</h1>
+    @if (canEdit)
+    {
+        <a class="btn btn-warning fw-bold shadow-sm" asp-action="Create">+ Add Application</a>
+    }
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3" role="search">
+    <div class="col-sm-6 col-md-5">
+        <div class="form-floating">
+            <input type="search" class="form-control" id="searchBox" name="search"
+                   value="@search" placeholder="Search company, role, location, contact" />
+            <label for="searchBox">Search company, role, location, contact</label>
+        </div>
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <div class="form-floating">
+            <select class="form-select" id="statusFilter" name="status">
+                <option value="">All statuses</option>
+                @foreach (var s in ApplicationStatuses.All)
+                {
+                    <option value="@s" selected="@(s == status)">@s</option>
+                }
+            </select>
+            <label for="statusFilter">Status</label>
+        </div>
+    </div>
+    <div class="col-auto align-self-center">
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if (!string.IsNullOrWhiteSpace(search) || !string.IsNullOrWhiteSpace(status))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+        }
+    </div>
+    <div class="col-auto align-self-center ms-auto">
+        <span class="badge text-bg-secondary fs-6" id="applicationCount">@Model.Count shown</span>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="applicationsTable">
+            <thead class="tracker-thead">
+                <tr>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Location</th>
+                    <th>Mode</th>
+                    <th>Salary</th>
+                    <th>Applied</th>
+                    <th>Follow-up</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            No applications found.
+                            @if (canEdit)
+                            {
+                                <a asp-action="Create">Add the first one</a>@:.
+                            }
+                        </td>
+                    </tr>
+                }
+                @foreach (var application in Model)
+                {
+                    <tr class="application-row">
+                        <td class="fw-semibold">@application.Company</td>
+                        <td>@application.RoleTitle</td>
+                        <td>@(application.Location ?? "—")</td>
+                        <td><span class="badge mode-badge">@application.WorkMode</span></td>
+                        <td>@application.SalaryRangeLabel</td>
+                        <td>@application.AppliedDate.ToString("MMM d, yyyy")</td>
+                        <td>
+                            @if (application.NextFollowUpDate.HasValue)
+                            {
+                                @application.NextFollowUpDate.Value.ToString("MMM d, yyyy")
+                                @if (application.FollowUpDue)
+                                {
+                                    <span class="badge followup-due">Due</span>
+                                }
+                            }
+                            else
+                            {
+                                @:—
+                            }
+                        </td>
+                        <td>
+                            <span class="badge status-badge status-@application.Status.ToLowerInvariant()">@application.Status</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@application.Id">Details</a>
+                            @if (canEdit)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@application.Id">Edit</a>
+                            }
+                            @if (canDelete)
+                            {
+                                <a class="btn btn-sm btn-outline-danger delete-link" asp-action="Delete"
+                                   asp-route-id="@application.Id" data-company="@application.Company">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // jQuery touches: instant filter as you type (the Search button
+        // still does a full server-side search), plus a friendly
+        // confirmation before heading to the delete page.
+        $(function () {
+            var $rows = $('#applicationsTable tbody tr.application-row');
+
+            $('#searchBox').on('input', function () {
+                var term = $(this).val().toLowerCase();
+                var visible = 0;
+                $rows.each(function () {
+                    var match = $(this).text().toLowerCase().indexOf(term) !== -1;
+                    $(this).toggle(match);
+                    if (match) { visible++; }
+                });
+                $('#applicationCount').text(visible + ' shown');
+            });
+
+            $('.delete-link').on('click', function () {
+                var company = $(this).data('company');
+                return confirm('Delete the application to ' + company + '? ' +
+                               'You will get one more confirmation screen.');
+            });
+        });
+    </script>
+}

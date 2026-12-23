@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="card border-0 shadow mt-4 overflow-hidden">
+    <div class="card-header form-card-header">
+        <h1 class="h3 fw-bold mb-0">You do not have access to that page</h1>
+    </div>
+    <div class="card-body p-4">
+        <p class="lead">
+            You are signed in, but your account does not have the role that
+            page requires.
+        </p>
+        <p>
+            This app uses three roles: <strong>Viewer</strong> (read-only),
+            <strong>Editor</strong> (add and edit), and <strong>Admin</strong>
+            (everything, including delete). If you believe you should have
+            access, ask the administrator to assign your account the right
+            role in Microsoft Entra ID, then sign out and back in so the
+            new role takes effect.
+        </p>
+        <a class="btn btn-warning fw-bold shadow-sm" asp-controller="Home" asp-action="Index">
+            Back to Dashboard
+        </a>
+    </div>
+</div>

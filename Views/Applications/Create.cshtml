@@ -1,0 +1,23 @@
+@model JobApplication
+@{
+    ViewData["Title"] = "Add Application";
+}
+
+<div class="card border-0 shadow mt-4">
+    <div class="card-header form-card-header">
+        <h1 class="h3 fw-bold mb-0">Add an Application</h1>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post" id="applicationForm">
+            <partial name="_ApplicationForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-warning fw-bold shadow-sm">Save Application</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,191 @@
+/* Job Tracker — professional blue/teal palette with a warm gold accent.
+   Colorful, not plain white (Jeff's standing preference), but a different
+   suit of clothes from Church Membership's stained glass. */
+
+:root {
+    --tracker-navy: #0b3d66;
+    --tracker-blue: #14639e;
+    --tracker-teal: #0e7c86;
+    --tracker-teal-light: #14a3ad;
+    --tracker-gold: #f2b33d;
+    --tracker-mist: #eef5f8;
+}
+
+html {
+    font-size: 16px;
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    background: linear-gradient(180deg, var(--tracker-mist) 0%, #e2eef3 55%, #d5e6ec 100%);
+    color: #17303f;
+    margin-bottom: 70px;
+}
+
+.tracker-navbar {
+    background: linear-gradient(90deg, var(--tracker-navy) 0%, var(--tracker-blue) 55%, var(--tracker-teal) 130%);
+    border-bottom: 4px solid var(--tracker-gold);
+}
+
+.brand-icon {
+    height: 34px;
+    width: auto;
+    margin-right: .45rem;
+    vertical-align: -8px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45));
+}
+
+.dev-mode-badge {
+    font-size: .8rem;
+    padding: .45rem .6rem;
+}
+
+/* Hero */
+.hero {
+    background: linear-gradient(120deg, var(--tracker-navy) 0%, var(--tracker-blue) 55%, var(--tracker-teal) 120%);
+    color: #fff;
+    border-bottom: 5px solid var(--tracker-gold);
+}
+
+.hero-text .lead {
+    color: #d9edf5;
+}
+
+.hero-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 40%, rgba(242, 179, 61, .35), rgba(0, 0, 0, 0) 70%);
+    min-height: 220px;
+}
+
+.hero-art img {
+    max-height: 240px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    padding: 1rem;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .4));
+}
+
+/* Stat cards (one per status, plus total) */
+.stat-card {
+    border-radius: 1rem;
+    color: #fff;
+    padding: 1.1rem .5rem;
+    border-bottom: 5px solid rgba(0, 0, 0, .25);
+    height: 100%;
+}
+
+.stat-total        { background: linear-gradient(135deg, var(--tracker-navy), var(--tracker-blue)); }
+.stat-applied      { background: linear-gradient(135deg, var(--tracker-blue), #2b8ac4); }
+.stat-interviewing { background: linear-gradient(135deg, #b97a10, var(--tracker-gold)); }
+.stat-offer        { background: linear-gradient(135deg, #1d7a3a, #35a854); }
+.stat-rejected     { background: linear-gradient(135deg, #a31621, #c92a37); }
+.stat-closed       { background: linear-gradient(135deg, #6c757d, #98a2ab); }
+
+.stat-number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.stat-label {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: .8rem;
+    opacity: .92;
+}
+
+/* Tables */
+.tracker-thead th {
+    background: linear-gradient(90deg, var(--tracker-navy), var(--tracker-blue));
+    color: #fff;
+    border: none;
+    white-space: nowrap;
+}
+
+.status-badge {
+    font-size: .82rem;
+    padding: .4rem .65rem;
+}
+
+.status-applied      { background-color: var(--tracker-blue); color: #fff; }
+.status-interviewing { background-color: var(--tracker-gold); color: #3a2a05; }
+.status-offer        { background-color: #1d7a3a; color: #fff; }
+.status-rejected     { background-color: #a31621; color: #fff; }
+.status-closed       { background-color: #6c757d; color: #fff; }
+
+.mode-badge {
+    font-size: .78rem;
+    padding: .35rem .55rem;
+    background-color: #e2eef3;
+    color: var(--tracker-navy);
+    border: 1px solid #b9d2de;
+}
+
+.followup-due {
+    background-color: #a31621;
+    color: #fff;
+    font-size: .78rem;
+    padding: .35rem .55rem;
+}
+
+.followup-soon {
+    background-color: var(--tracker-gold);
+    color: #3a2a05;
+    font-size: .78rem;
+    padding: .35rem .55rem;
+}
+
+/* Forms */
+.form-card-header {
+    background: linear-gradient(90deg, var(--tracker-navy), var(--tracker-blue));
+    color: #fff;
+    border-bottom: 4px solid var(--tracker-gold);
+    padding: 1rem 1.5rem;
+}
+
+.form-floating > .form-control:focus,
+.form-floating > .form-select:focus {
+    border-color: var(--tracker-teal);
+    box-shadow: 0 0 0 .25rem rgba(14, 124, 134, .3);
+}
+
+.notes-box {
+    min-height: 110px;
+}
+
+/* Dashboard panels */
+.panel-header-interviews {
+    background: linear-gradient(90deg, var(--tracker-teal), var(--tracker-teal-light));
+    color: #fff;
+    border-bottom: 4px solid var(--tracker-gold);
+    padding: .8rem 1.1rem;
+}
+
+.panel-header-followups {
+    background: linear-gradient(90deg, #b97a10, var(--tracker-gold));
+    color: #fff;
+    border-bottom: 4px solid var(--tracker-navy);
+    padding: .8rem 1.1rem;
+}
+
+.panel-header-recent {
+    background: linear-gradient(90deg, var(--tracker-navy), var(--tracker-blue));
+    color: #fff;
+    border-bottom: 4px solid var(--tracker-gold);
+    padding: .8rem 1.1rem;
+}
+
+/* Footer */
+.tracker-footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(90deg, var(--tracker-navy), var(--tracker-blue));
+    color: #d9edf5;
+    border-top: 4px solid var(--tracker-gold);
+    font-size: .9rem;
+}

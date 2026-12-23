@@ -1,0 +1,146 @@
+@model JobApplication
+@{
+    ViewData["Title"] = Model.Company;
+    var canEdit = User.IsInRole("Admin") || User.IsInRole("Editor");
+    var canDelete = User.IsInRole("Admin");
+}
+
+<div class="card border-0 shadow mt-4 overflow-hidden">
+    <div class="card-header form-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h3 fw-bold mb-0">@Model.Company</h1>
+        <span class="badge status-badge status-@Model.Status.ToLowerInvariant() fs-6">@Model.Status</span>
+    </div>
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Role</dt>
+            <dd class="col-sm-9">@Model.RoleTitle</dd>
+
+            <dt class="col-sm-3">Location</dt>
+            <dd class="col-sm-9">
+                @(Model.Location ?? "—")
+                <span class="badge mode-badge">@Model.WorkMode</span>
+            </dd>
+
+            <dt class="col-sm-3">Salary range</dt>
+            <dd class="col-sm-9">@Model.SalaryRangeLabel</dd>
+
+            <dt class="col-sm-3">Applied</dt>
+            <dd class="col-sm-9">@Model.AppliedDate.ToString("MMMM d, yyyy")</dd>
+
+            <dt class="col-sm-3">Next follow-up</dt>
+            <dd class="col-sm-9">
+                @if (Model.NextFollowUpDate.HasValue)
+                {
+                    @Model.NextFollowUpDate.Value.ToString("MMMM d, yyyy")
+                    @if (Model.FollowUpDue)
+                    {
+                        <span class="badge followup-due">Due now</span>
+                    }
+                }
+                else
+                {
+                    @:—
+                }
+            </dd>
+
+            <dt class="col-sm-3">Posting</dt>
+            <dd class="col-sm-9">
+                @if (Model.PostingUrl is not null)
+                {
+                    <a href="@Model.PostingUrl" target="_blank" rel="noopener">@Model.PostingUrl</a>
+                }
+                else
+                {
+                    @:—
+                }
+            </dd>
+
+            <dt class="col-sm-3">Contact</dt>
+            <dd class="col-sm-9">
+                @if (Model.ContactName is null && Model.ContactEmail is null)
+                {
+                    @:—
+                }
+                else
+                {
+                    @Model.ContactName
+                    @if (Model.ContactEmail is not null)
+                    {
+                        <span>(<a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a>)</span>
+                    }
+                }
+            </dd>
+
+            <dt class="col-sm-3">Notes</dt>
+            <dd class="col-sm-9">@(Model.Notes ?? "—")</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white border-0 p-4 pt-0 d-flex flex-wrap gap-2">
+        @if (canEdit)
+        {
+            <a class="btn btn-warning fw-bold shadow-sm" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <a class="btn btn-outline-primary" asp-controller="Interviews" asp-action="Create"
+               asp-route-applicationId="@Model.Id">+ Add Interview</a>
+        }
+        @if (canDelete)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to Applications</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm overflow-hidden mt-3">
+    <div class="panel-header-interviews">
+        <h2 class="h5 fw-bold mb-0">Interviews (@Model.Interviews.Count)</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tracker-thead">
+                <tr>
+                    <th>When</th>
+                    <th>Type</th>
+                    <th>Interviewer</th>
+                    <th>Notes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Interviews.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No interviews recorded yet.
+                            @if (canEdit)
+                            {
+                                <a asp-controller="Interviews" asp-action="Create"
+                                   asp-route-applicationId="@Model.Id">Add the first one</a>@:.
+                            }
+                        </td>
+                    </tr>
+                }
+                @foreach (var interview in Model.Interviews)
+                {
+                    <tr>
+                        <td>@interview.InterviewDate.ToString("ddd, MMM d, yyyy h:mm tt")</td>
+                        <td><span class="badge mode-badge">@interview.InterviewType</span></td>
+                        <td>@(interview.Interviewer ?? "—")</td>
+                        <td>@(interview.Notes ?? "—")</td>
+                        <td class="text-end text-nowrap">
+                            @if (canEdit)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Interviews"
+                                   asp-action="Edit" asp-route-id="@interview.Id">Edit</a>
+                            }
+                            @if (canDelete)
+                            {
+                                <a class="btn btn-sm btn-outline-danger" asp-controller="Interviews"
+                                   asp-action="Delete" asp-route-id="@interview.Id">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

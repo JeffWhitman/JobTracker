@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+out/
+publish-staging/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local settings that may hold real secrets/IDs.
+# The committed appsettings.json keeps placeholders only;
+# real values belong in User Secrets (development) or
+# appsettings.Production.json in the IIS folder. See README.md.
+appsettings.Development.json
+appsettings.Local.json
+appsettings.Production.json
+
+# Misc
+*.log
+.DS_Store

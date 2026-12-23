@@ -1,0 +1,28 @@
+@model InterviewEvent
+@{
+    ViewData["Title"] = "Edit Interview";
+    var application = ViewBag.Application as JobApplication;
+}
+
+<div class="card border-0 shadow mt-4">
+    <div class="card-header form-card-header">
+        <h1 class="h3 fw-bold mb-0">
+            Edit Interview@(application is not null ? $" — {application.Company}" : "")
+        </h1>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post" id="interviewForm">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_InterviewForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-warning fw-bold shadow-sm">Save Changes</button>
+                <a class="btn btn-outline-secondary" asp-controller="Applications"
+                   asp-action="Details" asp-route-id="@Model.JobApplicationId">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

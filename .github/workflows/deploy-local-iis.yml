@@ -1,0 +1,124 @@
+# CI/CD: build Job Tracker and deploy it to IIS on Jeff's own PC.
+#
+# WHY A SELF-HOSTED RUNNER?
+# GitHub's hosted runners are computers in GitHub's cloud. They cannot reach
+# the IIS running on localhost on Jeff's PC -- there is no path from the
+# internet into his machine, and we do not want one. So this workflow runs
+# on a SELF-HOSTED runner: a small agent program installed on Jeff's PC that
+# polls GitHub, picks up the job, and runs these steps locally. The build,
+# the publish, the copy into the IIS folder, and the health check all happen
+# on his machine. Setup is in DRIVER-CHECKLIST.md (runner stage).
+#
+# What runs, in order:
+#   1. Check out the code that was pushed.
+#   2. Make sure the .NET 10 SDK is available.
+#   3. Restore NuGet packages.
+#   4. Build in Release. If the code does not compile, stop here --
+#      the running site is never touched by a broken build.
+#   5. Vulnerability check (visible warning, does not block the deploy).
+#   6. Publish to a staging folder.
+#   7. Deploy staging -> IIS physical path via deploy/Deploy-ToIis.ps1
+#      (stops app pool, mirrors files preserving the production secrets file,
+#      restarts app pool).
+#   8. Health check: request http://localhost:8081 and fail loudly if the
+#      site does not answer 200 or 302 (302 = redirect to Entra sign-in,
+#      which means the app is up and security is on).
+
+name: Deploy Job Tracker to local IIS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:        # lets you run it manually from the Actions tab
+
+# If you push twice quickly, cancel the older run instead of deploying twice.
+concurrency:
+  group: deploy-local-iis
+  cancel-in-progress: true
+
+env:
+  PROJECT: JobTracker.csproj
+  PUBLISH_DIR: ${{ github.workspace }}\publish-staging
+  IIS_PHYSICAL_PATH: C:\inetpub\JobTracker
+  SITE_NAME: JobTracker
+  APP_POOL_NAME: JobTracker
+  SITE_URL: http://localhost:8081
+
+jobs:
+  build-and-deploy:
+    # Jeff's PC, registered as a self-hosted Windows runner.
+    # (GitHub-hosted runners cannot reach his localhost IIS.)
+    runs-on: [self-hosted, Windows]
+
+    steps:
+      - name: Check out the pushed code
+        uses: actions/checkout@v4
+
+      # The SDK is almost certainly already installed (Visual Studio brings
+      # it), but setup-dotnet guarantees a 10.0.x SDK on the runner and is
+      # a no-op download-wise if a matching one is present.
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore NuGet packages
+        run: dotnet restore ${{ env.PROJECT }}
+
+      - name: Build (Release)
+        run: dotnet build ${{ env.PROJECT }} --configuration Release --no-restore
+
+      # Visible but NON-BLOCKING: a vulnerable transitive package should be
+      # seen and fixed (like Microsoft.Bcl.Cryptography was), but it should
+      # not silently stop a local deploy. The output is in the Actions log;
+      # continue-on-error keeps the deploy going. To make it blocking later,
+      # delete the continue-on-error line.
+      - name: Check for vulnerable packages (warning only)
+        continue-on-error: true
+        run: dotnet list ${{ env.PROJECT }} package --vulnerable --include-transitive
+
+      - name: Publish to staging folder
+        run: >
+          dotnet publish ${{ env.PROJECT }}
+          --configuration Release
+          --no-build
+          --output "${{ env.PUBLISH_DIR }}"
+
+      # The deploy script stops the app pool, mirrors staging into the IIS
+      # folder while PRESERVING appsettings.Production.json (secrets live
+      # only on this machine), then restarts the
+      # app pool. See deploy/Deploy-ToIis.ps1 -- every section is commented.
+      - name: Deploy to IIS
+        shell: powershell
+        run: >
+          .\deploy\Deploy-ToIis.ps1
+          -SiteName "${{ env.SITE_NAME }}"
+          -AppPoolName "${{ env.APP_POOL_NAME }}"
+          -PhysicalPath "${{ env.IIS_PHYSICAL_PATH }}"
+          -PublishPath "${{ env.PUBLISH_DIR }}"
+
+      # Give IIS a few seconds to spin the app up, then ask for the home
+      # page. 200 = page served. 302 = redirect to Entra sign-in (expected
+      # when nobody is signed in). Anything else = fail the run loudly so
+      # a broken deploy never looks like a success.
+      - name: Health check (site must answer 200 or 302)
+        shell: powershell
+        run: |
+          $url = "${{ env.SITE_URL }}"
+          $ok = $false
+          foreach ($attempt in 1..20) {
+            Start-Sleep -Seconds 3
+            # curl.exe ships with Windows. It reports the status code
+            # without following the redirect to Entra sign-in.
+            # (Invoke-WebRequest in Windows PowerShell 5.1 throws on a
+            # 302 with -MaximumRedirection 0 and hides the response,
+            # which made a healthy site look dead. Learned Dec 19, 2026.)
+            $code = [int](curl.exe -s -o NUL -w "%{http_code}" $url)
+            Write-Host "Attempt ${attempt}: $url answered HTTP $code"
+            if ($code -eq 200 -or $code -eq 302) { $ok = $true; break }
+          }
+          if (-not $ok) {
+            Write-Error "Health check FAILED: $url did not answer 200/302. The deploy copied files but the site is not responding. See the troubleshooting table in DRIVER-CHECKLIST.md."
+            exit 1
+          }
+          Write-Host "Health check passed. Job Tracker is live at $url"

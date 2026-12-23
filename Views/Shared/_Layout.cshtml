@@ -1,0 +1,123 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var entraEnabled = string.Equals(
+        Configuration["JobTracker:EntraEnabled"], "True",
+        StringComparison.OrdinalIgnoreCase);
+    var canEdit = User.IsInRole("Admin") || User.IsInRole("Editor");
+    var myRoles = new[] { "Admin", "Editor", "Viewer" }
+        .Where(r => User.IsInRole(r)).ToList();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Job Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/job-tracker-logo.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark tracker-navbar shadow">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/job-tracker-logo.svg" alt="" class="brand-icon" />
+                    Job Tracker
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mainNav" aria-controls="mainNav"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Applications" asp-action="Index">Applications</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Applications" asp-action="FollowUps">Follow-ups</a>
+                        </li>
+                        @if (canEdit)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Applications" asp-action="Create">Add Application</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav align-items-lg-center">
+                        @if (entraEnabled)
+                        {
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <span class="navbar-text text-light me-3">
+                                        Signed in as @User.Identity.Name
+                                        @if (myRoles.Count > 0)
+                                        {
+                                            <span class="badge text-bg-warning ms-1">@string.Join(", ", myRoles)</span>
+                                        }
+                                    </span>
+                                </li>
+                                <li class="nav-item">
+                                    @* Identity.Web.UI's SignOut action is GET-only; a POST form returns 405. *@
+                                    @* No postLogoutRedirectUri: landing on an authorized page
+                                       would bounce straight back through Entra SSO. *@
+                                    <a class="btn btn-outline-light btn-sm"
+                                       asp-area="MicrosoftIdentity" asp-controller="Account"
+                                       asp-action="SignOut">Sign out</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="btn btn-warning btn-sm fw-bold"
+                                       asp-area="MicrosoftIdentity" asp-controller="Account"
+                                       asp-action="SignIn">Sign in with Microsoft</a>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <span class="badge text-bg-warning dev-mode-badge"
+                                      title="Entra ID is not configured yet. See README.md.">
+                                    Local dev mode &mdash; signed in as Admin (Entra not configured)
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-4">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show mt-3 shadow-sm" role="alert" id="successAlert">
+                    @success
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="tracker-footer mt-auto">
+        <div class="container py-3 d-flex flex-wrap justify-content-between">
+            <span>Job Tracker &mdash; every application, interview, and follow-up in one place</span>
+            <span class="fst-italic">Push to main, and CI/CD deploys it.</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

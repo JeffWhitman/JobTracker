@@ -1,0 +1,83 @@
+@model List<JobApplication>
+@{
+    ViewData["Title"] = "Follow-ups";
+    var canEdit = User.IsInRole("Admin") || User.IsInRole("Editor");
+    var horizon = DateTime.Today.AddDays(7);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+    <h1 class="h2 fw-bold mb-0">Follow-up Reminders</h1>
+    <span class="badge text-bg-secondary fs-6">@Model.Count scheduled</span>
+</div>
+
+<p class="text-muted">
+    Live applications with a next follow-up date, soonest first.
+    Overdue follow-ups sit at the top with a red <span class="badge followup-due">Due now</span> badge.
+    To clear one, edit the application and move the date or clear it.
+</p>
+
+<div class="card border-0 shadow-sm overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tracker-thead">
+                <tr>
+                    <th>Follow up</th>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No follow-ups scheduled. Set a "Next follow-up" date on an
+                            application and it will appear here.
+                        </td>
+                    </tr>
+                }
+                @foreach (var application in Model)
+                {
+                    <tr>
+                        <td>
+                            @application.NextFollowUpDate?.ToString("ddd, MMM d, yyyy")
+                            @if (application.FollowUpDue)
+                            {
+                                <span class="badge followup-due">Due now</span>
+                            }
+                            else if (application.NextFollowUpDate!.Value.Date <= horizon)
+                            {
+                                <span class="badge followup-soon">This week</span>
+                            }
+                        </td>
+                        <td class="fw-semibold">@application.Company</td>
+                        <td>@application.RoleTitle</td>
+                        <td>
+                            @if (application.ContactEmail is not null)
+                            {
+                                <a href="mailto:@application.ContactEmail">@(application.ContactName ?? application.ContactEmail)</a>
+                            }
+                            else
+                            {
+                                @(application.ContactName ?? "—")
+                            }
+                        </td>
+                        <td>
+                            <span class="badge status-badge status-@application.Status.ToLowerInvariant()">@application.Status</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@application.Id">Details</a>
+                            @if (canEdit)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@application.Id">Edit</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

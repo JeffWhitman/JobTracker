@@ -1,0 +1,228 @@
+@using JobTracker.Services
+@{
+    ViewData["Title"] = "Dashboard";
+    var stats = ViewBag.Stats as ApplicationStats;
+    var recent = ViewBag.Recent as List<JobApplication> ?? new List<JobApplication>();
+    var upcoming = ViewBag.UpcomingInterviews as List<InterviewEvent> ?? new List<InterviewEvent>();
+    var followUps = ViewBag.FollowUpsDue as List<JobApplication> ?? new List<JobApplication>();
+    var dbError = ViewBag.DbError as string;
+    var canEdit = User.IsInRole("Admin") || User.IsInRole("Editor");
+}
+
+<div class="hero card border-0 shadow mt-4 overflow-hidden">
+    <div class="row g-0">
+        <div class="col-md-8">
+            <div class="card-body p-4 p-lg-5 hero-text">
+                <h1 class="display-6 fw-bold">Job Application Tracker</h1>
+                <p class="lead mb-4">
+                    Every application, interview, and follow-up in one
+                    colorful place. Nothing falls through the cracks.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-warning btn-lg fw-bold shadow-sm"
+                       asp-controller="Applications" asp-action="Index">View Applications</a>
+                    <a class="btn btn-outline-light btn-lg"
+                       asp-controller="Applications" asp-action="FollowUps">Follow-ups</a>
+                    @if (canEdit)
+                    {
+                        <a class="btn btn-outline-light btn-lg"
+                           asp-controller="Applications" asp-action="Create">Add Application</a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 hero-art">
+            <img src="~/images/job-tracker-logo.svg" alt="Job Tracker briefcase logo" />
+        </div>
+    </div>
+</div>
+
+@if (dbError is not null)
+{
+    <div class="alert alert-warning shadow-sm mt-4" role="alert">
+        <h2 class="h5 fw-bold">The database is not reachable yet.</h2>
+        <p class="mb-1">
+            That is expected on the very first run. Work through the setup in
+            <code>README.md</code> / <code>DRIVER-CHECKLIST.md</code>: run the three
+            SQL scripts in order, then check the connection string.
+        </p>
+        <p class="mb-0 small text-muted">Details: @dbError</p>
+    </div>
+}
+else if (stats is not null)
+{
+    <div class="row g-3 mt-2 text-center">
+        <div class="col-6 col-md-2">
+            <div class="stat-card stat-total shadow-sm">
+                <div class="stat-number">@stats.Total</div>
+                <div class="stat-label">Total</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card stat-applied shadow-sm">
+                <div class="stat-number">@stats.Applied</div>
+                <div class="stat-label">Applied</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card stat-interviewing shadow-sm">
+                <div class="stat-number">@stats.Interviewing</div>
+                <div class="stat-label">Interviewing</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card stat-offer shadow-sm">
+                <div class="stat-number">@stats.Offer</div>
+                <div class="stat-label">Offer</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card stat-rejected shadow-sm">
+                <div class="stat-number">@stats.Rejected</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card stat-closed shadow-sm">
+                <div class="stat-number">@stats.Closed</div>
+                <div class="stat-label">Closed</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm overflow-hidden h-100">
+                <div class="panel-header-interviews d-flex justify-content-between align-items-center">
+                    <h2 class="h5 fw-bold mb-0">Upcoming interviews</h2>
+                    <a class="btn btn-sm btn-light fw-bold"
+                       asp-controller="Applications" asp-action="Index">All applications</a>
+                </div>
+                <div class="card-body">
+                    @if (upcoming.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No interviews coming up. The next one will show here.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var interview in upcoming)
+                            {
+                                <li class="list-group-item px-0">
+                                    <a class="fw-semibold text-decoration-none"
+                                       asp-controller="Applications" asp-action="Details"
+                                       asp-route-id="@interview.JobApplicationId">
+                                        @(interview.JobApplication?.Company ?? "Application")
+                                    </a>
+                                    <span class="badge mode-badge">@interview.InterviewType</span>
+                                    <div class="small text-muted">
+                                        @interview.InterviewDate.ToString("ddd, MMM d, yyyy h:mm tt")
+                                        @if (interview.Interviewer is not null)
+                                        {
+                                            @: with @interview.Interviewer
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm overflow-hidden h-100">
+                <div class="panel-header-followups d-flex justify-content-between align-items-center">
+                    <h2 class="h5 fw-bold mb-0">Follow-ups due soon</h2>
+                    <a class="btn btn-sm btn-light fw-bold"
+                       asp-controller="Applications" asp-action="FollowUps">All follow-ups</a>
+                </div>
+                <div class="card-body">
+                    @if (followUps.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Nothing due in the next 7 days. All caught up.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var application in followUps)
+                            {
+                                <li class="list-group-item px-0">
+                                    <a class="fw-semibold text-decoration-none"
+                                       asp-controller="Applications" asp-action="Details"
+                                       asp-route-id="@application.Id">
+                                        @application.Company
+                                    </a>
+                                    @if (application.FollowUpDue)
+                                    {
+                                        <span class="badge followup-due">Due now</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge followup-soon">Soon</span>
+                                    }
+                                    <div class="small text-muted">
+                                        @application.RoleTitle &mdash;
+                                        follow up @application.NextFollowUpDate?.ToString("ddd, MMM d, yyyy")
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm overflow-hidden mt-3">
+        <div class="panel-header-recent d-flex justify-content-between align-items-center">
+            <h2 class="h5 fw-bold mb-0">Recent applications</h2>
+            <a class="btn btn-sm btn-light fw-bold"
+               asp-controller="Applications" asp-action="Index">See all</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="tracker-thead">
+                    <tr>
+                        <th>Company</th>
+                        <th>Role</th>
+                        <th>Mode</th>
+                        <th>Salary</th>
+                        <th>Applied</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (recent.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No applications yet.
+                                @if (canEdit)
+                                {
+                                    <a asp-controller="Applications" asp-action="Create">Add the first one</a>@:.
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var application in recent)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                <a class="text-decoration-none" asp-controller="Applications"
+                                   asp-action="Details" asp-route-id="@application.Id">@application.Company</a>
+                            </td>
+                            <td>@application.RoleTitle</td>
+                            <td><span class="badge mode-badge">@application.WorkMode</span></td>
+                            <td>@application.SalaryRangeLabel</td>
+                            <td>@application.AppliedDate.ToString("MMM d, yyyy")</td>
+                            <td>
+                                <span class="badge status-badge status-@application.Status.ToLowerInvariant()">@application.Status</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
